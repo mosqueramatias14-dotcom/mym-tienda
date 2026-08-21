@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M y M Solución Tecnológica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800 min-h-screen pb-12">
+
+    <!-- Encabezado -->
+    <header class="bg-blue-900 text-white p-6 shadow-md text-center">
+        <h1 class="text-3xl font-bold">M y M Solución Tecnológica</h1>
+        <p class="text-sm mt-1 text-blue-200">Catálogo de productos e insumos tecnológicos</p>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-4 mt-6">
+
+        <!-- Filtros de Navegación -->
+        <div class="flex justify-center gap-3 mb-6">
+            <button onclick="filtrar('todos')" class="px-5 py-2 bg-blue-900 text-white rounded-lg shadow font-medium hover:bg-blue-800 transition">Todos</button>
+            <button onclick="filtrar('disponible')" class="px-5 py-2 bg-green-600 text-white rounded-lg shadow font-medium hover:bg-green-700 transition">Disponibles</button>
+            <button onclick="filtrar('agotado')" class="px-5 py-2 bg-red-600 text-white rounded-lg shadow font-medium hover:bg-red-700 transition">Agotados</button>
+        </div>
+
+        <!-- Catálogo de Productos -->
+        <main class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6" id="catalogo"></main>
+
+    </div>
+
+    <script>
+        const TELEFONO_WA = "593999260781";
+
+        // Productos de muestra iniciales si el catálogo está vacío
+        const productosIniciales = [
+            {
+                id: 1,
+                nombre: "Laptop Core i5 11va Gen",
+                precio: "550.00",
+                descripcion: "8GB RAM, 256GB SSD, Pantalla 15.6\"",
+                imagen: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500",
+                estado: "disponible"
+            },
+            {
+                id: 2,
+                nombre: "Mouse Gamer RGB",
+                precio: "25.00",
+                descripcion: "7 botones programables, 7200 DPI",
+                imagen: "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=500",
+                estado: "agotado"
+            }
+        ];
+
+        let productos = JSON.parse(localStorage.getItem('mym_productos')) || productosIniciales;
+        let filtroActual = 'todos';
+
+        function renderizarProductos() {
+            const catalogo = document.getElementById('catalogo');
+            catalogo.innerHTML = '';
+
+            const productosFiltrados = productos.filter(prod => {
+                if (filtroActual === 'todos') return true;
+                return prod.estado === filtroActual;
+            });
+
+            if (productosFiltrados.length === 0) {
+                catalogo.innerHTML = `<p class="col-span-full text-center text-gray-500 py-8">No hay productos en esta categoría.</p>`;
+                return;
+            }
+
+            productosFiltrados.forEach(prod => {
+                const esDisponible = prod.estado === 'disponible';
+                const mensajeWA = encodeURIComponent(`Hola M y M Solución Tecnológica, me interesa comprar: ${prod.nombre} (Precio: $${prod.precio})`);
+                const urlWhatsApp = `https://wa.me/${TELEFONO_WA}?text=${mensajeWA}`;
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-xl shadow-md overflow-hidden flex flex-col justify-between border ${!esDisponible ? 'opacity-75' : ''}`;
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="relative">
+                            <img src="${prod.imagen || 'https://via.placeholder.com/300x200?text=Sin+Imagen'}" alt="${prod.nombre}" class="w-full h-48 object-cover">
+                            <span class="absolute top-3 right-3 text-xs px-3 py-1 rounded-full font-bold shadow ${esDisponible ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}">
+                                ${esDisponible ? 'Disponible' : 'Agotado'}
+                            </span>
+                        </div>
+                        <div class="p-4">
+                            <h2 class="text-xl font-bold text-gray-800">${prod.nombre}</h2>
+                            <p class="text-gray-600 text-sm mt-1">${prod.descripcion}</p>
+                            <p class="text-2xl font-extrabold text-blue-900 mt-3">$${parseFloat(prod.precio).toFixed(2)}</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 pt-0">
+                        ${esDisponible ? `
+                            <a href="${urlWhatsApp}" target="_blank" class="block text-center bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition shadow">
+                                💬 Comprar por WhatsApp
+                            </a>
+                        ` : `
+                            <button disabled class="w-full bg-gray-300 text-gray-500 font-bold py-2 px-4 rounded-lg cursor-not-allowed">
+                                Producto Agotado
+                            </button>
+                        `}
+                    </div>
+                `;
+                catalogo.appendChild(card);
+            });
+        }
+
+        function filtrar(estado) {
+            filtroActual = estado;
+            renderizarProductos();
+        }
+
+        renderizarProductos();
+    </script>
+</body>
+</html>
